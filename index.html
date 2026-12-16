@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8f9fc" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Pencari lowongan magang 12 bulan BINUS Enrichment lengkap dengan peta rute, skor perusahaan, status lamaran aktif, dan tombol follow-up HR LinkedIn." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="BINUS Magang Finder — Nathan" />
+    <meta property="og:description" content="Tracker lowongan magang 12 bulan BINUS Enrichment dengan filter respon cepat, rute komuter, dan tombol follow-up HR 1-klik." />
+    <meta name="twitter:card" content="summary" />
+    <title>BINUS Magang Finder — Nathan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#mainWorkspace">Langsung ke daftar lowongan</a>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-heading">
+              <h1>BINUS Magang Finder</h1>
+              <span class="badge-student">Nathan · SI Sem 6 · 3.50</span>
+            </div>
+            <p class="subtitle">
+              Fokus <strong>12 Bulan (2 Semester)</strong> · Akses <strong>Rumah (Karawaci)</strong> &amp; <strong>Sejalan Mama (Tol Jkt–Tgr → Benhil)</strong>
+            </p>
+          </div>
+        </div>
+        <div class="kpi-strip" id="kpiStrip" aria-label="Ringkasan lowongan"></div>
+      </div>
+    </header>
+
+    <section class="strategy-banner" aria-label="Strategi 5 slot lamaran">
+      <div class="strategy-inner">
+        <details class="strategy-details" open>
+          <summary class="strategy-summary">
+            <span class="pill-warn">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              <span>Anti-Ghosting: Jurus Biar Nggak Kena Auto-Expired 7 Hari Lagi</span>
+            </span>
+            <span class="strategy-chevron" aria-hidden="true">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+            </span>
+          </summary>
+          <p class="strategy-copy">
+            Lamaran sebelumnya kena <code>Auto-Expired 7 Hari</code> (<code>No response</code>) karena HR jarang membuka portal BINUS tiap hari.
+            <strong>Aturan main baru:</strong> (1) isi <strong>3–4 kantor respon cepat</strong> + <strong>1–2 Top Company</strong>, perlebar role ke <em>QA, App Support, Systems Analyst, ERP/Functional Consultant</em>; (2) <strong>wajib follow-up HR di LinkedIn maksimal 24 jam setelah Apply</strong> pakai tombol <strong>Cari HR LinkedIn + Salin DM</strong> di bawah ini biar nama langsung naik ke atas.
+          </p>
+        </details>
+        <div class="strategy-actions">
+          <button id="btnPresetTop5" type="button" class="btn btn-primary">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            <span>Paket 5 Slot</span>
+          </button>
+          <button id="btnResetFilters" type="button" class="btn btn-ghost">Reset</button>
+        </div>
+      </div>
+      <div id="activeAppsBar" class="active-apps-bar hidden" aria-label="Lamaran aktif di portal BINUS"></div>
+    </section>
+
+    <!-- Sticky Control Deck (Tabs + Search + Mobile Filter & Slot Triggers) -->
+    <section class="control-deck" aria-label="Pencarian dan mode tampilan">
+      <div class="control-inner">
+        <div class="mode-bar">
+          <div class="view-segmented" role="tablist" aria-label="Mode tampilan utama">
+            <button id="tabList" type="button" role="tab" aria-selected="true" class="seg-btn active" data-mode="all">
+              <span>Semua</span>
+            </button>
+            <button id="tabRanked" type="button" role="tab" aria-selected="false" class="seg-btn" data-mode="ranked">
+              <span>Top Co</span>
+              <span class="seg-badge num" id="rankedCountBadge">28</span>
+            </button>
+            <button id="tabRejected" type="button" role="tab" aria-selected="false" class="seg-btn seg-btn-warn" data-mode="rejected">
+              <span>Ditolak/Exp</span>
+              <span class="seg-badge seg-badge-danger num" id="rejectedCountBadge">9</span>
+            </button>
+            <button id="tabMap" type="button" role="tab" aria-selected="false" class="seg-btn mobile-map-tab" data-mode="map">
+              <span>Peta</span>
+            </button>
+          </div>
+
+          <div class="search-primary-row">
+            <div class="search-box">
+              <svg class="search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                id="qSearch"
+                type="search"
+                autocomplete="off"
+                aria-label="Cari perusahaan, posisi, atau area"
+                placeholder="Cari kantor, posisi (BA, PM, Data...)"
+              />
+            </div>
+
+            <button id="btnMobileFilters" type="button" class="btn btn-outline mobile-only-btn" aria-expanded="false" aria-controls="filterPanel">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
+                <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+                <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />
+              </svg>
+              <span>Filter</span>
+              <span id="activeFilterCount" class="filter-count-pill hidden">0</span>
+            </button>
+
+            <button id="btnMobileSlot" type="button" class="btn btn-slot-trigger mobile-only-btn" aria-expanded="false" aria-controls="shortlistBar">
+              <span id="mobileSlotPill" class="num">0/5</span>
+            </button>
+          </div>
+
+          <div class="result-counter mobile-counter" id="resultCounterMobile">Memuat...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter Band: inline below sticky header on Desktop, top-level Bottom Sheet on Phone (avoids sticky z-index trap) -->
+    <div id="filterBackdrop" class="sheet-backdrop hidden" aria-hidden="true"></div>
+    <section id="filterPanel" class="filter-panel" role="region" aria-label="Opsi filter lanjutan">
+      <div class="filter-sheet-head">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-head-row">
+          <button id="btnResetFiltersTop" type="button" class="btn-text-action">Reset</button>
+          <h2>Filter &amp; Urutkan</h2>
+          <button id="btnApplyFilterTop" type="button" class="btn btn-primary btn-xs">Terapkan</button>
+        </div>
+      </div>
+
+      <div class="filter-sheet-body">
+        <div class="filter-inner-wrap">
+          <div class="filter-grid">
+            <label class="field-wrap">
+              <span class="field-lbl">Akses / Jarak</span>
+              <select id="fDist" aria-label="Filter jarak dari Karawaci atau sejalan rute Mama">
+                <option value="all">Semua Jarak</option>
+                <option value="sejalan">Sejalan Rute Mama (Karawaci → Tol → Benhil &amp; sekitar)</option>
+                <option value="sejalan_tol">Persis di Jalur Tol Mama (≤ 2,5 km dr rute)</option>
+                <option value="smart">Sejalan Mama / Dekat Rumah (≤15 km) / WFH</option>
+                <option value="benhil8">Sekitar Benhil–Sudirman–Kuningan–Gambir (≤8,5 km)</option>
+                <option value="virtual">Virtual / WFH (0 km)</option>
+                <option value="10">Dari Rumah: ≤ 10 km (Karawaci · AlSut · Serpong)</option>
+                <option value="18">Dari Rumah: ≤ 18 km (+ BSD · Puri)</option>
+                <option value="30">Dari Rumah: ≤ 30 km (+ Jakbar · Tol)</option>
+              </select>
+            </label>
+
+            <label class="field-wrap">
+              <span class="field-lbl">Sistem Kerja</span>
+              <select id="fWork" aria-label="Sistem Kerja">
+                <option value="all">Semua Sistem Kerja</option>
+                <option value="Virtual">Virtual / WFH</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="Onsite">Onsite</option>
+              </select>
+            </label>
+
+            <label class="field-wrap">
+              <span class="field-lbl">Kategori Posisi</span>
+              <select id="fRole" aria-label="Kategori Posisi">
+                <option value="all">Semua Kategori Posisi</option>
+                <option value="Business / Systems Analyst">Business / Systems Analyst</option>
+                <option value="Product & PM">Product &amp; PM</option>
+                <option value="Data & AI">Data &amp; AI</option>
+                <option value="Software Engineering">Software Engineering</option>
+                <option value="QA & Testing">QA &amp; Testing</option>
+                <option value="UI/UX & Design">UI/UX &amp; Design</option>
+                <option value="IT Infra & Support">IT Infra &amp; Support</option>
+                <option value="Marketing & Business">Marketing &amp; Business</option>
+                <option value="Lainnya / Operasional">Lainnya / Operasional</option>
+              </select>
+            </label>
+
+            <label class="field-wrap">
+              <span class="field-lbl">Durasi Magang</span>
+              <select id="fDur" aria-label="Durasi Magang">
+                <option value="12" selected>12 Bulan / 2 Semester (10–12 bln)</option>
+                <option value="12exact">Persis 12 Bulan saja</option>
+                <option value="all">Tampilkan Semua Durasi (termasuk 4–6 bln)</option>
+              </select>
+            </label>
+
+            <label class="field-wrap">
+              <span class="field-lbl">Tier Worth It</span>
+              <select id="fTier" aria-label="Tier Worth It">
+                <option value="all">Semua Tier</option>
+                <option value="S">Tier S (84–100)</option>
+                <option value="A">Tier A (74–83)</option>
+                <option value="B">Tier B (62–73)</option>
+                <option value="C">Tier C (&lt;62)</option>
+              </select>
+            </label>
+
+            <label class="field-wrap">
+              <span class="field-lbl">Urutkan</span>
+              <select id="fSort" aria-label="Urutkan hasil">
+                <option value="worth">Paling Worth It (Nathan)</option>
+                <option value="sejalan">Paling Sejalan Rute Mama (Tol Jkt–Tgr)</option>
+                <option value="ranking">Ranking Top Company Tahunan</option>
+                <option value="benhil">Terdekat dari Benhil / Sudirman</option>
+                <option value="dist">Terdekat dari Rumah (Karawaci)</option>
+                <option value="quality">Kualitas &amp; Prestise CV</option>
+                <option value="jobs">Lowongan Terbanyak</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="chip-row">
+            <label class="chip-toggle">
+              <input type="checkbox" id="cRanked" />
+              <span>Top Company (Ranking Tahunan)</span>
+            </label>
+            <label class="chip-toggle">
+              <input type="checkbox" id="cBenhil" />
+              <span>Sejalan Nebeng Mama (Karawaci–Tol–Benhil)</span>
+            </label>
+            <label class="chip-toggle">
+              <input type="checkbox" id="cRec" />
+              <span>Rekomendasi BINUS</span>
+            </label>
+            <label class="chip-toggle">
+              <input type="checkbox" id="cFast" />
+              <span>Respon Cepat (Anti-Timeout 7 Hari)</span>
+            </label>
+            <label class="chip-toggle">
+              <input type="checkbox" id="cHideApplied" />
+              <span>Sembunyikan Pernah Ditolak / Expired</span>
+            </label>
+            <label class="chip-toggle">
+              <input type="checkbox" id="cHideExpiredJobs" />
+              <span>Sembunyikan Lowongan Tanggal Lewat</span>
+            </label>
+            <label class="chip-toggle">
+              <input type="checkbox" id="cJabodetabek" checked />
+              <span>Jabodetabek &amp; Virtual</span>
+            </label>
+            <div class="result-counter desktop-counter" id="resultCounter" aria-live="polite">Memuat data...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-sheet-foot">
+        <button id="btnResetFiltersSheet" type="button" class="btn btn-ghost">Reset</button>
+        <button id="btnApplyFilterSheet" type="button" class="btn btn-primary">Lihat Hasil</button>
+      </div>
+    </section>
+
+    <main id="mainWorkspace" class="workspace" data-mobile-view="list">
+      <section class="list-pane" aria-label="Daftar perusahaan dan lowongan">
+        <div id="rankedIntro" class="ranked-intro hidden">
+          <div class="ranked-intro-title">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+            <strong>Top Company Berdasarkan Ranking Tahunan Resmi (2025/2026)</strong>
+          </div>
+          <p>
+            Dicocokkan dari 129 perusahaan portal BINUS terhadap <strong>Fortune Indonesia 100</strong>, <strong>LinkedIn Top Companies ID 2025</strong>, <strong>Forbes World's Best Employers &amp; Global 2000</strong>, <strong>HR Asia Best Companies ID</strong>, dan <strong>Great Place To Work Indonesia</strong>.
+          </p>
+        </div>
+
+        <div id="rejectedSection" class="rejected-section hidden"></div>
+
+        <div id="companyList" class="company-list"></div>
+      </section>
+
+      <aside class="map-pane" aria-label="Peta lokasi perusahaan">
+        <div class="map-header">
+          <div class="map-header-copy">
+            <strong>Peta: Karawaci &amp; Nebeng Benhil</strong>
+            <span class="map-hint">Klik pin atau tombol Peta untuk cek jarak dari Rumah &amp; Benhil</span>
+          </div>
+          <div class="map-controls">
+            <button id="btnFitHome" type="button" class="btn-mini">Jalur Mama</button>
+            <button id="btnFitBenhil" type="button" class="btn-mini">Benhil / Sudirman</button>
+            <button id="btnFitAll" type="button" class="btn-mini">Semua Pin</button>
+          </div>
+        </div>
+        <div class="map-stage">
+          <div id="map" role="application" aria-label="Peta interaktif perusahaan magang BINUS"></div>
+          <div id="routeOverlay" class="route-overlay hidden" aria-live="polite"></div>
+          <button id="btnMapBackToList" type="button" class="map-back-list-btn">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            <span id="mapBackListLabel">Daftar</span>
+          </button>
+        </div>
+        <div class="map-legend">
+          <span><i class="dot dot-home"></i> Rumah</span>
+          <span><i class="dot dot-benhil"></i> Benhil</span>
+          <span><i class="line-swatch"></i> Jalur Tol Mama</span>
+          <span><i class="dot dot-s"></i> Tier S</span>
+          <span><i class="dot dot-a"></i> Tier A</span>
+          <span><i class="dot dot-b"></i> Tier B</span>
+          <span class="ring-note">Koridor Karawaci → Tol Jkt–Tgr → Benhil</span>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Slide-over (Desktop) / Bottom Sheet (Phone) Detail Drawer -->
+    <div id="drawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+    <aside
+      id="detailDrawer"
+      class="drawer hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="drawerHeading"
+    >
+      <div class="sheet-handle drawer-handle" aria-hidden="true"></div>
+      <div class="drawer-header">
+        <div id="drawerTitleWrap" class="drawer-title-wrap"></div>
+        <button id="btnCloseDrawer" type="button" class="btn-close" aria-label="Tutup panel detail">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </aside>
+
+    <!-- 5-Slot Shortlist: Desktop bottom dock / Phone top-level Bottom Sheet (ZERO floating overlay over cards!) -->
+    <div id="shortlistBackdrop" class="sheet-backdrop hidden" aria-hidden="true"></div>
+    <div id="shortlistBar" class="shortlist-bar" role="region" aria-label="Perencana 5 slot apply">
+      <div class="shortlist-sheet-head">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-head-row">
+          <h2>Rencana 5 Slot Apply</h2>
+          <button id="btnCloseShortlist" type="button" class="btn-close btn-close-dark" aria-label="Tutup rencana 5 slot">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="shortlist-mobile-toggle-row">
+        <div class="slot-badge-btn">
+          <span class="slot-badge" id="slotBadge">0 / 5 Slot</span>
+          <span class="slot-mobile-summary" id="shortlistMobileSummary">Pilih hingga 5 lowongan</span>
+        </div>
+        <div class="shortlist-quick-actions">
+          <button id="btnCopyPlan" type="button" class="btn btn-accent-dark btn-sm">Salin WA</button>
+          <button id="btnClearPlan" type="button" class="btn btn-ghost-dark btn-sm" aria-label="Kosongkan 5 slot">Hapus</button>
+        </div>
+      </div>
+
+      <div class="shortlist-expandable" id="shortlistExpandable">
+        <div id="shortlistChips" class="shortlist-chips"></div>
+        <span id="shortlistAdvice" class="shortlist-advice">Pilih hingga 5 lowongan untuk rencana apply batch ini.</span>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="data/enriched_data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
