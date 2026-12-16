@@ -55,39 +55,6 @@
     toastTimer = setTimeout(() => t.classList.add("hidden"), 2500);
   }
 
-  function cleanCompanyForSearch(name) {
-    return String(name || "")
-      .replace(/^(?:PT\.?\s+|CV\.?\s+|Yayasan\s+)/i, "")
-      .replace(/,?\s*\b(?:Tbk\.?|Persero)\b\.?/gi, "")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  function buildHrLinkedInUrl(companyName) {
-    const q = `HR Recruiter Talent Acquisition ${cleanCompanyForSearch(companyName)}`;
-    return `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(q)}`;
-  }
-
-  function buildHrFollowupMessage(companyName, position) {
-    const co = cleanCompanyForSearch(companyName);
-    const pos = position || "Internship";
-    return [
-      `Halo Kak, selamat pagi/siang.`,
-      `Perkenalkan saya Nathan, mahasiswa S1 Sistem Informasi BINUS University (IPK 3.50, peminatan Business Intelligence, sertifikasi Oracle Academy AI Database Systems).`,
-      `Saya baru saja submit lamaran magang 12 bulan untuk posisi ${pos} di ${co} melalui portal BINUS Enrichment (periode Feb 2027 - Feb 2028).`,
-      `Izin follow-up dan melampirkan CV + portfolio proyek SQL, Power BI, QA & Systems Analysis saya apabila diperlukan untuk proses screening. Terima kasih banyak atas waktunya, Kak!`
-    ].join("\n\n");
-  }
-
-  async function copyTextWithFeedback(text, okMsg) {
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast(okMsg);
-    } catch (_) {
-      prompt("Salin teks ini:", text);
-    }
-  }
-
   function renderActiveAppsBar() {
     const el = document.getElementById("activeAppsBar");
     if (!el) return;
@@ -100,34 +67,21 @@
     el.classList.remove("hidden");
     el.innerHTML = `
       <div class="active-apps-head">
-        <strong>Lamaran Aktif di Portal BINUS (${activeApps.length}/5 slot terpakai · sisa ${freeSlots} slot kosong!)</strong>
-        <a class="btn btn-outline btn-xs" href="https://internship.apps.binus.ac.id/Dashboard/Student" target="_blank" rel="noopener">Buka Portal BINUS ${IC.ext}</a>
+        <strong>Lamaran Aktif di Portal BINUS (${activeApps.length}/5 slot terpakai · sisa ${freeSlots} slot kosong siap diisi)</strong>
+        <a class="btn btn-primary btn-xs" href="https://internship.apps.binus.ac.id/Dashboard/Student" target="_blank" rel="noopener">Buka Portal BINUS ${IC.ext}</a>
       </div>
       <div class="active-apps-list">
-        ${activeApps.map((a, idx) => `
+        ${activeApps.map((a) => `
           <div class="active-app-chip">
             <div class="active-app-info">
               <strong>${escapeHtml(a.companyName)}</strong>
-              <span>${escapeHtml(a.position)} · ${escapeHtml(a.duration)} bln · Status: <b>${escapeHtml(a.status)}</b></span>
+              <span>${escapeHtml(a.position)} · ${escapeHtml(a.duration)} bln · Periode ${escapeHtml(a.startDate || "")} – ${escapeHtml(a.endDate || "")}</span>
             </div>
-            <div class="active-app-btns">
-              <a class="btn btn-outline btn-xs" href="${buildHrLinkedInUrl(a.companyName)}" target="_blank" rel="noopener">Cari HR LinkedIn ${IC.ext}</a>
-              <button type="button" class="btn btn-primary btn-xs btn-copy-active-dm" data-idx="${idx}">Salin DM HR</button>
-            </div>
+            <span class="tag tag-hybrid">${escapeHtml(a.status || "Aktif")}</span>
           </div>
         `).join("")}
       </div>
     `;
-    el.querySelectorAll(".btn-copy-active-dm").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const a = activeApps[Number(btn.dataset.idx)];
-        if (!a) return;
-        copyTextWithFeedback(
-          buildHrFollowupMessage(a.companyName, a.position),
-          `DM Follow-Up HR untuk ${cleanCompanyForSearch(a.companyName)} tersalin!`
-        );
-      });
-    });
   }
 
   // Shortlist stored in localStorage
@@ -858,10 +812,7 @@
           </div>
           <div class="ats-bar">
             <span><strong>Keyword CV (ATS):</strong> ${escapeHtml(kws.slice(0, 6).join(", "))}</span>
-            <div class="ats-bar-actions">
-              <button type="button" class="btn btn-primary btn-xs btn-copy-followup" data-jobid="${j.jobId}">Salin DM HR</button>
-              <button type="button" class="btn btn-outline btn-xs btn-copy-ats" data-jobid="${j.jobId}">${IC.file} Prompt CV</button>
-            </div>
+            <button type="button" class="btn btn-outline btn-xs btn-copy-ats" data-jobid="${j.jobId}">${IC.file} Salin Prompt CV</button>
           </div>
           <details class="job-details">
             <summary>Lihat Jobdesc &amp; Syarat (Portal BINUS)</summary>
@@ -920,7 +871,6 @@
         <div style="margin-top:11px;display:flex;gap:8px;flex-wrap:wrap;">
           ${c.gmapsBenhilUrl ? `<a class="btn btn-primary btn-sm" href="${c.gmapsBenhilUrl}" target="_blank" rel="noopener">${IC.car} Rute Benhil ${IC.ext}</a>` : ""}
           <a class="btn btn-outline btn-sm" href="${c.gmapsUrl}" target="_blank" rel="noopener">${IC.map} Rute Karawaci ${IC.ext}</a>
-          <a class="btn btn-outline btn-sm" href="${buildHrLinkedInUrl(c.displayName || c.name)}" target="_blank" rel="noopener">Cari HR LinkedIn ${IC.ext}</a>
           <a class="btn btn-outline btn-sm" href="https://internship.apps.binus.ac.id/Jobs/Student" target="_blank" rel="noopener">Portal BINUS ${IC.ext}</a>
           <button type="button" class="btn btn-outline btn-sm" id="btnDrawerShowMap">${IC.pin} Peta</button>
           ${c.website ? `<a class="btn btn-outline btn-sm" href="${c.website.startsWith("http") ? c.website : "https://" + c.website}" target="_blank" rel="noopener">${IC.globe} Web ${IC.ext}</a>` : ""}
@@ -973,18 +923,6 @@
         toggleShortlistJob(Number(btn.dataset.jobid));
         openDrawer(c);
         render();
-      });
-    });
-
-    document.querySelectorAll("#drawerBody .btn-copy-followup").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const job = DATA.jobs.find((x) => x.jobId === Number(btn.dataset.jobid));
-        if (!job) return;
-        copyTextWithFeedback(
-          buildHrFollowupMessage(c.displayName || c.name, job.position),
-          `DM Follow-Up HR (${job.position}) tersalin! Tinggal paste ke LinkedIn HR.`
-        );
       });
     });
 
